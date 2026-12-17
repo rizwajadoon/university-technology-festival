@@ -1,0 +1,10 @@
+{
+  "name": "university-technology-festival",
+  "private": true,
+  "scripts": {
+    "frontend": "npm --prefix frontend run dev",
+    "backend": "npm --prefix backend run dev",
+    "mongo": "npm --prefix backend run mongo",
+    "build": "npm --prefix frontend run build"
+  }
+}

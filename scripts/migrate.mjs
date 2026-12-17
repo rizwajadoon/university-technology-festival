@@ -1,0 +1,6 @@
+import mongoose from '../backend/node_modules/mongoose/index.js';
+const mode=process.argv[2];
+if(mode==='export'){await mongoose.connect(process.env.LOCAL_MONGO_URI||'mongodb://127.0.0.1:27017/university-technology-festival');const db=mongoose.connection.db;const out={};for(const c of ['users','events','festivals'])out[c]=await db.collection(c).find({}).toArray();await import('fs').then(fs=>fs.writeFileSync('migration-backup.json',JSON.stringify(out,null,2)));console.log('Exported counts',Object.fromEntries(Object.entries(out).map(([k,v])=>[k,v.length])));}
+else if(mode==='import'){if(process.env.CONFIRM_IMPORT!=='yes')throw new Error('Set CONFIRM_IMPORT=yes after permission');if(!process.env.ATLAS_MONGO_URI)throw new Error('ATLAS_MONGO_URI required');const fs=await import('fs');const data=JSON.parse(fs.readFileSync('migration-backup.json','utf8'));await mongoose.connect(process.env.ATLAS_MONGO_URI);const db=mongoose.connection.db;for(const c of ['users','events','festivals']){const existing=await db.collection(c).countDocuments();if(existing)throw new Error(c+' not empty: '+existing);if(data[c].length)await db.collection(c).insertMany(data[c]);}console.log('Imported without overwriting existing data');}
+else console.log('Usage: node scripts/migrate.mjs export|import');
+await mongoose.disconnect();
