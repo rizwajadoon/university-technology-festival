@@ -1,29 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
-    "api": {
-      "root": "backend",
-      "framework": "express",
-      "entrypoint": "server.js",
-      "buildCommand": "npm install"
-    },
-    "frontend": {
-      "root": "frontend",
-      "framework": "vite"
-    }
+    "api": { "root": "backend", "framework": "express", "entrypoint": "server.js", "buildCommand": "npm install" },
+    "frontend": { "root": "frontend", "framework": "vite" }
   },
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": {
-        "service": "api"
-      }
-    },
-    {
-      "source": "/(.*)",
-      "destination": {
-        "service": "frontend"
-      }
-    }
+    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    { "source": "/(events|sign-in|register|participant|profile|organizer|admin)(.*)", "destination": { "service": "frontend", "path": "/index.html" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }
