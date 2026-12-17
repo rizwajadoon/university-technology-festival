@@ -2,11 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "api": { "root": "backend", "framework": "express", "entrypoint": "server.js", "buildCommand": "npm install" },
-    "frontend": { "root": "frontend", "framework": "vite" }
+    "frontend": { "root": "frontend", "framework": "vite", "rewrites": [{ "source": "/(events|sign-in|register|participant|profile|organizer|admin)(.*)", "destination": "/index.html" }] }
   },
   "rewrites": [
     { "source": "/api/(.*)", "destination": { "service": "api" } },
-    { "source": "/(events|sign-in|register|participant|profile|organizer|admin)(.*)", "destination": { "service": "frontend", "path": "/index.html" } },
     { "source": "/(.*)", "destination": { "service": "frontend" } }
   ]
 }
