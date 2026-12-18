@@ -1,9 +1,9 @@
 import * as T from './services/task2.js';
 export function registerTask2Routes(app,ctx){
- const {auth,locked,state,persist,festivalNow}=ctx;
+ const {auth,locked,state,persist,festivalNow,refresh}=ctx;
  const wrap=fn=>locked(async(req,res)=>{
   try{
-   const S=state(),now=festivalNow();
+   if(refresh)await refresh();const S=state(),now=festivalNow();
    const closing=T.processClosings(S,now);
    const out=await fn(S,req,now);
    if(req.method!=='GET'||closing.changed)await persist();
