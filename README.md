@@ -16,3 +16,29 @@ Assigned festival policy/rules have not arrived yet. All publish/program rules l
 Local MongoDB: run npm run mongo in backend (MongoDB 7.0.14, data in backend/.mongo-data, ignored by git), then start backend. Backend reads MONGO_URI from backend/.env (see .env.example). Festival rules: P35, 3 days, Asia/Karachi stored clock, Workshop/Competition, capacity 1-28, fee PKR 0-6500, same-fee published Workshops max 2 overlapping windows.
 
 Structure: frontend/ contains React/Vite app and public/assets/images; backend/ contains Express/MongoDB API. Run MongoDB with npm run mongo, backend with npm run backend, frontend with npm run frontend.
+
+## Live URL
+
+https://university-technology-festival-lime.vercel.app/
+
+## Test Accounts
+
+### Admin
+- Username: admin@festival.test
+- Password: Admin123!
+
+### Organizer 1
+- Username: organizer@festival.test
+- Password: Organizer123!
+
+### Organizer 2
+- Username: organizer2@festival.test
+- Password: Organizer123!
+
+### Participant
+- Username: participant@festival.test
+- Password: Participant123!
+
+### Judge
+- Username: judge@festival.test
+- Password: Judge123!
