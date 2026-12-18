@@ -166,7 +166,7 @@ export function leaveTeam(S,actor,teamId,now){
  const ev=requireOpenEvent(S,team.eventId,'competition');requireOpen(ev,now);
  if(team.captainId===actor.id&&team.memberIds.length>1)fail(409,'Transfer captaincy to another member before leaving');
  team.memberIds=team.memberIds.filter(id=>id!==actor.id);team.updatedAt=iso(now);
- if(team.memberIds.length===0){expireTeamInvitations(S,team,now);S.teams=S.teams.filter(t=>t.id!==team.id);return {left:true,teamId:team.id,dissolved:true}}
+ if(team.memberIds.length===0){expireTeamInvitations(S,team,now);S.teams.splice(S.teams.indexOf(team),1);return {left:true,teamId:team.id,dissolved:true}}
  notify(S,team.captainId,'team_member_left',ev,`${actor.name} left team ${team.name} for ${ev.code}.`,now,{teamId:team.id});
  return {left:true,team:teamView(S,team)};
 }
