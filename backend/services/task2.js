@@ -6,7 +6,7 @@ const iso=d=>new Date(d).toISOString();
 const ms=d=>new Date(d).getTime();
 const uid=p=>p+'-'+crypto.randomUUID().slice(0,8);
 export const userById=(S,id)=>S.users.find(u=>u.id===id);
-export const eventById=(S,id)=>S.events.find(e=>e.id===id||e.code===id);
+export const eventById=(S,id)=>S.events.find(e=>e.id===id)||S.events.find(e=>e.code===id&&(e.state||e.status)==='published')||S.events.find(e=>e.code===id);
 export const teamById=(S,id)=>S.teams.find(t=>t.id===id);
 export const isOpen=(ev,now)=>!!ev&&(ev.state||ev.status)==='published'&&ms((ev.registrationOpensAt||ev.registrationOpens))<=ms(now)&&ms(now)<ms((ev.registrationClosesAt||ev.registrationCloses));
 export function regState(ev,now){if(!ev||(ev.state||ev.status)!=='published')return 'Draft';if(ms(now)<ms((ev.registrationOpensAt||ev.registrationOpens)))return 'Upcoming';if(ms(now)<ms((ev.registrationClosesAt||ev.registrationCloses)))return 'Open';return 'Closed'}
