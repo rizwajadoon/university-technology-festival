@@ -14,7 +14,7 @@ const app=express();app.use(cors({origin:(process.env.FRONTEND_URL||'').split(',
 const PORT=process.env.PORT||5000;
 const JWT_SECRET=process.env.JWT_SECRET||'p35-dev-only-change-in-env';
 let dbMode='in-memory seed (MongoDB not connected)';let mongoReady=false;
-const hash=p=>bcrypt.hashSync(p,10);let seq=100;const id=p=>p+'-'+(++seq);
+const hash=p=>bcrypt.hashSync(p,10);let seq=100;const id=p=>p+'-'+(++seq)+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const emptySeed=process.env.SEED_MODE==='empty';
 let teams=[],invitations=[],entries=[],notifications=[],task2Loaded=false;
 let festival={id:'festival-1',title:'University Technology Festival',profileId:'P35',description:'A three-day university technology festival of workshops and competitions.',venue:'COMSATS University Islamabad, Dhamdhour Campus',firstDate:'2027-02-12',storedClock:'2026-12-17T14:49:00.000Z',datesLocked:!emptySeed};
