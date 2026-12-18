@@ -1,4 +1,4 @@
-# University Technology Festival - P35 Task 1 of 5
+# University Technology Festival - P35 Task 2
 Three-day university technology festival at COMSATS University Islamabad, Dhamdhour Campus. React+Vite frontend in root, Node/Express backend in backend/, MongoDB via MONGO_URI with in-memory seed fallback.
 ## Run
 Backend: cd backend; npm install; npm run dev (port 5000)
@@ -42,3 +42,12 @@ https://university-technology-festival-lime.vercel.app/
 ### Judge
 - Username: judge@festival.test
 - Password: Judge123!
+
+
+## Task 2 registration, teams and waiting lists
+
+- Participant: /participant, /participant/registrations, /participant/teams, /participant/invitations, /participant/notifications, /participant/history
+- Organizer: /organizer/registrations; Admin: /admin/registrations
+- Workshops individual; competitions teams of 2-4, captain invites by email, roster locks on entry.
+- Max 4 confirmed entries per participant; waiting uses no allowance; priority C then A then B then precise submission time.
+- API /api/task2/*; tests: npm test (41 checks).

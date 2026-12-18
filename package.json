@@ -5,6 +5,7 @@
     "frontend": "npm --prefix frontend run dev",
     "backend": "npm --prefix backend run dev",
     "mongo": "npm --prefix backend run mongo",
-    "build": "npm --prefix frontend run build"
+    "build": "npm --prefix frontend run build",
+    "test": "node tests/task2.test.mjs"
   }
 }
