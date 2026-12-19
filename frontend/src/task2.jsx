@@ -25,7 +25,7 @@ function SubNav({path,go,unread}){
  return <nav className="t2-subnav" aria-label="Participant registration">{links.map(([to,label])=><button key={to} className={path===to?'active':''} onClick={()=>go(to)}>{label}</button>)}</nav>;
 }
 function EventCard({ev,go}){
- return <article className="t2-card"><div className="t2-row"><Badge>{ev.code}</Badge><Badge>{cap(ev.format)}</Badge><Status value={ev.registrationState}/></div>
+ return <article className="t2-card"><img className="t2-event-img" src={eventImg(ev)} alt={ev.title}/><div className="t2-row"><Badge>{ev.code}</Badge><Badge>{cap(ev.format)}</Badge><Status value={ev.registrationState}/></div>
  <h3>{ev.title}</h3><p className="t2-muted">{ev.category} · {ev.venue||'COMSATS University Islamabad, Dhamdhour Campus'}</p>
  <div className="t2-stats"><span>Capacity <b>{ev.capacity}</b></span><span>Occupied <b>{ev.occupancy}</b></span><span>Vacancies <b>{ev.vacancies}</b></span><span>Queue <b>{ev.queueSize}</b></span></div>
  <p className="t2-muted">Registration closes {fmt(ev.registrationCloses)} (Asia/Karachi)</p>
