@@ -8,6 +8,15 @@ Three-day university technology festival at COMSATS University Islamabad, Dhamdh
 - Database: MongoDB Atlas
 - Deployed version: latest `main` branch
 
+## Latest updates
+
+- Event pictures are shown on Home, Events, Event Details, Participant Dashboard, Organizer Dashboard, Manage Events and Admin registration cards, including UTF001-UTF009.
+- Organizers can add an event picture when creating or editing an event by choosing a preset local picture, entering an HTTPS picture URL, or uploading a JPG, PNG or WebP picture up to 500 KB. A preview is shown before saving, and the saved picture is used on event cards and details.
+- Participant and Organizer dashboard navigation was cleaned up so required links such as Teams, Invitations and Notifications appear once instead of being duplicated.
+- Authentication email handling normalizes email addresses with trim and lowercase, so duplicate accounts cannot be created by changing letter case or adding spaces.
+- Organizer owned-events loading was fixed so organizers reliably see their own events after refresh and sign-in.
+- The deployed version is the latest `main` branch; no fixed commit ID is listed here because it changes with each README update.
+
 ## Implemented features
 
 ### Task 1 — Festival, events, roles and clock
