@@ -51,3 +51,5 @@ https://university-technology-festival-lime.vercel.app/
 - Workshops individual; competitions teams of 2-4, captain invites by email, roster locks on entry.
 - Max 4 confirmed entries per participant; waiting uses no allowance; priority C then A then B then precise submission time.
 - API /api/task2/*; tests: npm test (41 checks).
+
+Concurrency: mutating API requests acquire a cross-instance MongoDB distributed lock (festival_locks, atomic compare-and-swap with owner token, expiry, renewal, and version) before refreshing state, and hold it until the response finishes. This serializes snapshot persistence across serverless instances. It is not a multi-document transaction: a crash mid-persist can still leave a partially written snapshot, so transactional atomicity is not claimed.
