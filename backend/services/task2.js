@@ -1,3 +1,4 @@
+import {ensureInvoice,entryScheduleConflict,rosterScheduleConflict} from './task3.js';
 import crypto from 'node:crypto';
 export const MAX_CONFIRMED=4,MAX_TEAM=4,MIN_TEAM=2;
 const rank={C:0,A:1,B:2};
@@ -17,7 +18,7 @@ export const vacancies=(S,ev)=>Math.max(0,(ev.capacity||0)-occupancy(S,ev.id));
 export const confirmedCountFor=(S,userId)=>S.entries.filter(e=>e.status==='Confirmed'&&e.rosterIds.includes(userId)).length;
 export const remainingAllowance=(S,userId)=>Math.max(0,MAX_CONFIRMED-confirmedCountFor(S,userId));
 export const blockingMembers=(S,entry)=>entry.rosterIds.filter(id=>remainingAllowance(S,id)<=0);
-export const isEligible=(S,entry)=>blockingMembers(S,entry).length===0;
+export const isEligible=(S,entry)=>blockingMembers(S,entry).length===0&&!entryScheduleConflict(S,entry); // Task 3: one member clash blocks confirmation
 export const activeEntryForUser=(S,userId,eventId)=>S.entries.find(e=>e.eventId===eventId&&['Confirmed','Waiting'].includes(e.status)&&e.rosterIds.includes(userId));
 export const teamForUserEvent=(S,userId,eventId)=>S.teams.find(t=>t.eventId===eventId&&t.memberIds.includes(userId));
 function person(S,id){const u=userById(S,id);return u?{id:u.id,name:u.name,email:u.email,division:u.academicDivision,role:u.role}:{id,name:id,email:'',division:'',role:''}}
@@ -55,7 +56,7 @@ export function eventStats(S,ev,now,actor=null){
  return {id:ev.id,code:ev.code,title:ev.title,format:String(ev.format).toLowerCase(),category:ev.category,capacity:ev.capacity,occupancy:occ,vacancies:Math.max(0,ev.capacity-occ),queueSize:queue.length,registrationState:regState(ev,now),registrationOpens:(ev.registrationOpensAt||ev.registrationOpens),registrationCloses:(ev.registrationClosesAt||ev.registrationCloses),startsAt:ev.startsAt,endsAt:ev.endsAt,venue:ev.venue,organizerId:ev.organizerId,description:ev.description,myEntry:actor?(()=>{const e=activeEntryForUser(S,actor.id,ev.id);return e?entryView(S,e,now):null})():null,myTeam:actor?(()=>{const t=teamForUserEvent(S,actor.id,ev.id);return t?teamView(S,t):null})():null,remainingAllowance:actor&&actor.role==='participant'?remainingAllowance(S,actor.id):null};
 }
 function promote(S,entry,now){
- entry.status='Confirmed';entry.confirmedAt=iso(now);entry.updatedAt=iso(now);
+ entry.status='Confirmed';entry.confirmedAt=iso(now);entry.updatedAt=iso(now);if(!entry.originalConfirmedAt)entry.originalConfirmedAt=entry.submittedAt||iso(now);ensureInvoice(S,entry,now); // Task 3 invoice on promotion
  const team=entry.teamId?teamById(S,entry.teamId):null;
  if(team){team.registrationStatus='Confirmed';team.updatedAt=iso(now)}
  const ev=eventById(S,entry.eventId);
@@ -187,9 +188,9 @@ function makeEntry(S,ev,rosterIds,captainId,division,team,now){
  const hasVacancy=vacancies(S,ev)>0;
  const blocked=rosterIds.filter(id=>remainingAllowance(S,id)<=0);
  if(hasVacancy&&blocked.length)fail(409,'A place is available, but confirmation would exceed the 4 confirmed-entry limit for: '+blocked.map(id=>person(S,id).name).join(', '),{blockingMembers:blocked.map(id=>person(S,id))});
- const status=hasVacancy?'Confirmed':'Waiting';
- const entry={id:uid('ent'),eventId:ev.id,eventCode:ev.code,format:String(ev.format).toLowerCase(),teamId:team?.id||null,teamName:team?.name||null,captainId,originalCaptainId:captainId,rosterIds:[...rosterIds],originalRosterIds:[...rosterIds],division,status,submittedAt:iso(now),confirmedAt:status==='Confirmed'?iso(now):null,withdrawnAt:null,withdrawalReason:null,withdrawnBy:null,expiredAt:null,seq:nextSeq(S),createdAt:iso(now),updatedAt:iso(now)};
- S.entries.push(entry);
+ const scheduleConflict=hasVacancy?rosterScheduleConflict(S,ev,rosterIds):null;const status=hasVacancy&&!scheduleConflict?'Confirmed':'Waiting'; // Task 3: clash waits, does not block joining the queue
+ const entry={id:uid('ent'),eventId:ev.id,eventCode:ev.code,format:String(ev.format).toLowerCase(),teamId:team?.id||null,teamName:team?.name||null,captainId,originalCaptainId:captainId,rosterIds:[...rosterIds],originalRosterIds:[...rosterIds],division,status,submittedAt:iso(now),originalConfirmedAt:iso(now),confirmedAt:status==='Confirmed'?iso(now):null,withdrawnAt:null,withdrawalReason:null,withdrawnBy:null,expiredAt:null,seq:nextSeq(S),createdAt:iso(now),updatedAt:iso(now)};
+ S.entries.push(entry);if(status==='Confirmed')ensureInvoice(S,entry,now); // Task 3 invoice at confirmation
  if(team){team.locked=true;team.activeEntryId=entry.id;team.registrationStatus=status;team.updatedAt=iso(now);expireTeamInvitations(S,team,now)}
  for(const id of rosterIds)notify(S,id,status==='Confirmed'?'initial_confirmed':'initial_waiting',ev,status==='Confirmed'?`Your entry ${entry.id} for ${ev.code} is Confirmed.`:`Your entry ${entry.id} for ${ev.code} is Waiting. Waiting entries do not use your confirmed-entry allowance.`,now,{entryId:entry.id,teamId:team?.id||null});
  return entry;
