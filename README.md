@@ -5,7 +5,6 @@ Three-day university technology festival at COMSATS University Islamabad, Dhamdh
 ## Live deployment
 
 - Live URL: https://university-technology-festival-lime.vercel.app/
-- Backend API: https://university-technology-festival-lime.vercel.app/api
 - Database: MongoDB Atlas
 - Deployed version: latest `main` branch
 
