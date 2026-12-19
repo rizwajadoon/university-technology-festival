@@ -1,4 +1,4 @@
-const validImageUrl=v=>!v||(/^\/images\/[a-z0-9-]+\.(jpg|png|webp)$/.test(v)||/^https:\/\/[^\s]+\.(jpg|jpeg|png|webp)(\?[^\s]*)?$/i.test(v)||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))&&String(v).length<=750000;import express from 'express';
+const validImageUrl=v=>!v||(/^\/(assets\/)?images\/[a-z0-9-]+\.(jpg|png|webp)$/.test(v)||/^https:\/\/[^\s]+\.(jpg|jpeg|png|webp)(\?[^\s]*)?$/i.test(v)||/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))&&String(v).length<=750000;import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
