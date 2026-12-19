@@ -1,6 +1,6 @@
 # University Technology Festival — CSC336 P35
 
-Three-day university technology festival at COMSATS University Islamabad, Dhamdhour Campus (12–14 February 2027). React + Vite frontend, Node/Express backend in `backend/`, MongoDB Atlas database.
+Three-day university technology festival at COMSATS University Islamabad, Dhamdhour Campus (12–14 February 2027). React  frontend, Node/Express backend in `backend/`, MongoDB Atlas database.
 
 ## Live deployment
 
