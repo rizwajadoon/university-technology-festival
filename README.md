@@ -86,7 +86,7 @@ SEED_JUDGE_PASSWORD=<seed-password>
 PORT=5000
 ```
 
-## CSC336 Task 3 � Final Delivery
+## CSC336 Task 3 - Final Delivery
 
 - **Live site:** https://university-technology-festival-lime.vercel.app/
 - **API base:** https://university-technology-festival-lime.vercel.app/api (for example `GET /api/health`, `GET /api/events`, `GET /api/task3/program`, `GET /api/task3/results`)
@@ -94,9 +94,9 @@ PORT=5000
 
 Task 3 completes the festival operations layer on top of Task 1 (public site, events, registration) and Task 2 (workshops, competitions, teams, entries):
 
-- **Page 1 � Programme & scheduling:** venues, sessions, schedule preview with conflict detection, public programme at `/program`.
-- **Page 2 � Judging & results:** judge accounts and assignments, evaluations/scoring, rankings and public results at `/results`.
-- **Page 3 � Finance & audit:** invoices, payment recording, finance summaries, notifications and audit trail for admin/organizer roles.
+- **Page 1 - Programme & scheduling:** venues, sessions, schedule preview with conflict detection, public programme at `/program`.
+- **Page 2 - Judging & results:** judge accounts and assignments, evaluations/scoring, rankings and public results at `/results`.
+- **Page 3 - Finance & audit:** invoices, payment recording, finance summaries, notifications and audit trail for admin/organizer roles.
 - Role dashboards for Admin, Organizer, Participant and Judge, with JWT authentication and role-based authorization on the API.
 - Direct links and refresh work for `/events`, `/program`, `/results`, `/sign-in`, `/register`, `/participant`, `/organizer`, `/admin` and `/judge` routes on the deployed site.
 
@@ -105,7 +105,7 @@ Task 3 completes the festival operations layer on top of Task 1 (public site, ev
 ```bash
 npm install
 # create backend/.env from .env.example (placeholders only in Git)
-npm run dev        # frontend (Vite) � see package.json scripts
+npm run dev        # frontend (Vite) - see package.json scripts
 # in a second terminal:
 cd backend && node server.js   # Express API on port 5000
 npm test           # full test suite
