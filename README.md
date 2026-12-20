@@ -141,6 +141,7 @@ Base URL: `/api`. Protected operations require `Authorization: Bearer <JWT>` fro
 
 | Method | Path | Purpose |
 | --- | --- | --- |
+| GET | /api | API root status, health endpoint and repository links |
 | `GET` | `/api/admin/dashboard` | Role dashboard data |
 | `GET` | `/api/admin/events` | Events catalogue and management |
 | `PUT` | `/api/admin/festival` | Festival operation |
