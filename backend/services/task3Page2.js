@@ -27,8 +27,8 @@ export function ensurePage2(S){for(const e of S.events||[]){if(e.format)e.format
 }
 function notify(S,userId,type,title,body,now,meta={}){
   if(!userId)return;
-  const dedupeKey=meta.dedupeKey||null;
-  if(dedupeKey&&S.notifications.some(n=>n.recipientId===userId&&n.dedupeKey===dedupeKey))return;
+  const baseDedupeKey=meta.dedupeKey||null;const dedupeKey=baseDedupeKey?`${baseDedupeKey}:${userId}`:null;
+  if(dedupeKey&&S.notifications.some(n=>n.recipientId===userId&&(n.dedupeKey===dedupeKey||n.dedupeKey===baseDedupeKey)))return;
   S.notifications.push({id:uid('ntf'),recipientId:userId,type,title,body,read:false,createdAt:iso(now),...meta,dedupeKey});
 }
 function history(S,type,now,data={}){S.financialHistory.push({id:uid('fin'),type,createdAt:iso(now),...data});}
