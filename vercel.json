@@ -12,7 +12,7 @@
       "framework": "vite",
       "rewrites": [
         {
-          "source": "/(events|sign-in|register|participant|profile|organizer|admin)(.*)",
+          "source": "/(events|program|results|judge|sign-in|register|participant|profile|organizer|admin)(.*)",
           "destination": "/index.html"
         }
       ]
