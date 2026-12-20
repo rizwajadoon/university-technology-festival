@@ -1,21 +1,31 @@
 # University Technology Festival — CSC336 P35
 
+> **Live Site:** https://university-technology-festival-lime.vercel.app/
+>
+> **API Base:** https://university-technology-festival-lime.vercel.app/api
+>
+> **GitHub Repository:** https://github.com/rizwajadoon/university-technology-festival
+>
+> **Assessment Access:** See the [Assessment Access](#assessment-access) table below for Admin, Organizer 1, Organizer 2, Participant, Judge 1, Judge 2 and Judge 3 usernames and passwords.
+
 Three-day university technology festival at COMSATS University Islamabad, Dhamdhour Campus (12–14 February 2027). React  frontend, Node/Express backend in `backend/`, MongoDB Atlas database.
 
 ## Live deployment
 
-- Live URL: https://university-technology-festival-lime.vercel.app/
+- Live site: https://university-technology-festival-lime.vercel.app/
+- API base: https://university-technology-festival-lime.vercel.app/api
+- GitHub repository: https://github.com/rizwajadoon/university-technology-festival
 - Database: MongoDB Atlas
-- Deployed version: latest `main` branch
+- Production branch: `main`
 
 ## Latest updates
 
 - Event pictures are shown on Home, Events, Event Details, Participant Dashboard, Organizer Dashboard, Manage Events and Admin registration cards, including UTF001-UTF009.
 - Organizers can add an event picture when creating or editing an event by choosing a preset local picture, entering an HTTPS picture URL, or uploading a JPG, PNG or WebP picture up to 500 KB. A preview is shown before saving, and the saved picture is used on event cards and details.
-- Participant and Organizer dashboard navigation was cleaned up so required links such as Teams, Invitations and Notifications appear once instead of being duplicated.
-- Authentication email handling normalizes email addresses with trim and lowercase, so duplicate accounts cannot be created by changing letter case or adding spaces.
-- Organizer owned-events loading was fixed so organizers reliably see their own events after refresh and sign-in.
-- The deployed version is the latest `main` branch; no fixed commit ID is listed here because it changes with each README update.
+- Participant and Organizer dashboard navigation is organized so required links such as Teams, Invitations and Notifications appear once instead of being duplicated.
+- Authentication normalizes email addresses by trimming whitespace and converting them to lowercase, preventing duplicate accounts that differ only by letter case or spaces.
+- Organizer owned-event loading is reliable after refresh and sign-in.
+- Production deploys from the latest `main` branch. The current commit is shown in the repository history and in the Vercel deployment details.
 
 ## Implemented features
 
@@ -47,7 +57,19 @@ Participant views: `/participant`, `/participant/registrations`, `/participant/t
 
 ## Assessment Access
 
-Assessment usernames and passwords are **not** stored in this repository. They are supplied privately with the submission for the Admin, Organizer 1, Organizer 2, Participant, Judge 1, Judge 2 and Judge 3 roles. Each role uses a different password. Seed passwords for a fresh database are provided only through the `SEED_*_PASSWORD` environment variables (see `.env.example` for placeholder names).
+Use the following project-created assessment accounts to check each role on the live site. Each account has a distinct password.
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `admin@festival.test` | `UTF-Admin-7K9Q-2026!` |
+| Organizer 1 | `organizer@festival.test` | `UTF-Org1-4M8R-2026!` |
+| Organizer 2 | `organizer2@festival.test` | `UTF-Org2-9T3W-2026!` |
+| Participant | `participant@festival.test` | `UTF-Part-6H2N-2026!` |
+| Judge 1 | `judge@festival.test` | `UTF-Judge1-5P7X-2026!` |
+| Judge 2 | `judge2@festival.test` | `UTF-Judge2-8D4K-2026!` |
+| Judge 3 | `judge3@festival.test` | `UTF-Judge3-3F9M-2026!` |
+
+These are demo assessment accounts for CSC336 checking only. Do not reuse these passwords for personal or production accounts.
 
 ## Run locally
 
@@ -74,7 +96,7 @@ npm run build
 
 ## Environment variables
 
-Use placeholders locally and in the hosting provider; never commit real secrets or `.env` files.
+Use placeholders for infrastructure secrets locally and in the hosting provider. Never commit `.env` files, database connection strings, JWT secrets, or personal credentials. The assessment passwords above are project-created demo credentials included only for CSC336 checking.
 
 ```env
 MONGO_URI=<mongodb-atlas-connection-string>
@@ -112,7 +134,7 @@ npm test           # full test suite
 npm run build      # production frontend build
 ```
 
-Environment variables (names only; never commit real values): `MONGO_URI`, `JWT_SECRET`, `PORT`, `SEED_ADMIN_PASSWORD`, `SEED_ORGANIZER_PASSWORD`, `SEED_ORGANIZER2_PASSWORD`, `SEED_PARTICIPANT_PASSWORD`, `SEED_JUDGE_PASSWORD`, `SEED_JUDGE2_PASSWORD`, `SEED_JUDGE3_PASSWORD`, `ASSESSMENT_PASSWORD_SYNC` (set to `true` only while synchronizing assessment account passwords from the seed variables). If a seed password is not set, the server generates a random one for that process and logs a warning instead of crashing.
+Environment variables (names only; never commit real infrastructure values): `MONGO_URI`, `JWT_SECRET`, `PORT`, `SEED_ADMIN_PASSWORD`, `SEED_ORGANIZER_PASSWORD`, `SEED_ORGANIZER2_PASSWORD`, `SEED_PARTICIPANT_PASSWORD`, `SEED_JUDGE_PASSWORD`, `SEED_JUDGE2_PASSWORD`, `SEED_JUDGE3_PASSWORD`, `ASSESSMENT_PASSWORD_SYNC` (set to `true` only while synchronizing assessment account passwords from the seed variables). If a seed password is not set, the server generates a random one for that process and logs a warning instead of crashing.
 
 ### API operations
 
