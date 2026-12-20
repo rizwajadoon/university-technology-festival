@@ -2,9 +2,7 @@
 
 > ## Live Website
 
-**[Open the Live Website](https://university-technology-festival-lime.vercel.app/)**
-
-> Sir, please open the Live Website link above to view and assess the deployed project.
+https://university-technology-festival-lime.vercel.app/
 
 Three-day university technology festival at COMSATS University Islamabad, Dhamdhour Campus (12–14 February 2027). React  frontend, Node/Express backend in `backend/`, MongoDB Atlas database.
 
