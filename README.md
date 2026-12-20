@@ -112,7 +112,7 @@ npm test           # full test suite
 npm run build      # production frontend build
 ```
 
-Environment variables (names only; never commit real values): `MONGO_URI`, `JWT_SECRET`, `PORT`, `SEED_ADMIN_PASSWORD`, `SEED_ORGANIZER1_PASSWORD`, `SEED_ORGANIZER2_PASSWORD`, `SEED_PARTICIPANT_PASSWORD`, `SEED_JUDGE_PASSWORD`, `SEED_JUDGE2_PASSWORD`, `SEED_JUDGE3_PASSWORD`. If a seed password is not set, the server generates a random one for that process and logs a warning instead of crashing.
+Environment variables (names only; never commit real values): `MONGO_URI`, `JWT_SECRET`, `PORT`, `SEED_ADMIN_PASSWORD`, `SEED_ORGANIZER1_PASSWORD`, `SEED_ORGANIZER2_PASSWORD`, `SEED_PARTICIPANT_PASSWORD`, `SEED_JUDGE_PASSWORD`, `SEED_JUDGE2_PASSWORD`, `SEED_JUDGE3_PASSWORD`, `ASSESSMENT_PASSWORD_SYNC` (set to `true` only while synchronizing assessment account passwords from the seed variables). If a seed password is not set, the server generates a random one for that process and logs a warning instead of crashing.
 
 ### API operations
 
