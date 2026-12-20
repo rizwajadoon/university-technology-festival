@@ -1,22 +1,25 @@
 # University Technology Festival — CSC336 P35
 
-> **Live Site:** https://university-technology-festival-lime.vercel.app/
->
-> **API Base:** https://university-technology-festival-lime.vercel.app/api
->
-> **GitHub Repository:** https://github.com/rizwajadoon/university-technology-festival
->
-> **Assessment Access:** See the [Assessment Access](#assessment-access) table below for Admin, Organizer 1, Organizer 2, Participant, Judge 1, Judge 2 and Judge 3 usernames and passwords.
+> ## Live Website
+
+**[Open the Live Website](https://university-technology-festival-lime.vercel.app/)**
+
+> Sir, please open the Live Website link above to view and assess the deployed project.
 
 Three-day university technology festival at COMSATS University Islamabad, Dhamdhour Campus (12–14 February 2027). React  frontend, Node/Express backend in `backend/`, MongoDB Atlas database.
 
-## Live deployment
+## Project links
 
-- Live site: https://university-technology-festival-lime.vercel.app/
-- API base: https://university-technology-festival-lime.vercel.app/api
-- GitHub repository: https://github.com/rizwajadoon/university-technology-festival
+### API Base
+
+https://university-technology-festival-lime.vercel.app/api
+
+### GitHub Repository
+
+https://github.com/rizwajadoon/university-technology-festival
+
 - Database: MongoDB Atlas
-- Production branch: `main`
+- Production branch: main
 
 ## Latest updates
 
@@ -110,9 +113,7 @@ PORT=5000
 
 ## CSC336 Task 3 - Final Delivery
 
-- **Live site:** https://university-technology-festival-lime.vercel.app/
-- **API base:** https://university-technology-festival-lime.vercel.app/api (for example `GET /api/health`, `GET /api/events`, `GET /api/task3/program`, `GET /api/task3/results`)
-- **Repository:** https://github.com/rizwajadoon/university-technology-festival
+- API examples: GET /api/health, GET /api/events, GET /api/task3/program, GET /api/task3/results
 
 Task 3 completes the festival operations layer on top of Task 1 (public site, events, registration) and Task 2 (workshops, competitions, teams, entries):
 
