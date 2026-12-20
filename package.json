@@ -6,7 +6,6 @@
     "backend": "npm --prefix backend run dev",
     "mongo": "npm --prefix backend run mongo",
     "build": "npm --prefix frontend run build",
-    "test": "node tests/task2.test.mjs && node tests/distributedLock.test.mjs && node --test tests/task3.test.js"
+    "test": "node tests/task2.test.mjs && node tests/distributedLock.test.mjs && node --test tests/task3.test.js && node --test tests/task3Page2.test.js && node --test tests/task3Page3.test.js"
   }
 }
-

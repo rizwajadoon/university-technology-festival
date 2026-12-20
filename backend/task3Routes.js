@@ -1,4 +1,6 @@
 import * as T from './services/task3.js';
+import * as P from './services/task3Page2.js';
+import * as Q from './services/task3Page3.js';
 import {processClosings} from './services/task2.js';
 // Task 3 HTTP API. Every route runs inside ctx.locked (the distributed
 // lock), refreshes state first and persists after mutations, exactly like
@@ -50,4 +52,32 @@ export function registerTask3Routes(app,ctx){
   app.delete('/api/task3/events/:id/schedule',auth,role('organizer'),wrap((S,req)=>T.unscheduleEvent(S,req.user,req.params.id)));
   app.post('/api/task3/events/:id/judges',auth,role('organizer','admin'),wrap((S,req,now)=>created(T.assignJudge(S,req.user,req.params.id,req.body?.judgeId,now))));
   app.delete('/api/task3/events/:id/judges/:judgeId',auth,role('organizer','admin'),wrap((S,req)=>T.removeJudge(S,req.user,req.params.id,req.params.judgeId)));
+  app.get('/api/task3/admin/payments',auth,role('admin'),wrap((S,req)=>({payments:P.listPayments(S,req.user),dashboard:P.adminPage2Dashboard(S,req.user)})));
+  app.post('/api/task3/admin/payments/:id/verify',auth,role('admin'),wrap((S,req,now)=>P.verifyPayment(S,req.user,req.params.id,req.body||{},now)));
+  app.post('/api/task3/admin/payments/:id/reject',auth,role('admin'),wrap((S,req,now)=>P.rejectPayment(S,req.user,req.params.id,req.body||{},now)));
+  app.get('/api/task3/admin/page2',auth,role('admin'),wrap((S,req)=>P.adminPage2Dashboard(S,req.user)));
+  app.post('/api/task3/admin/events/:id/cancel',auth,role('admin'),wrap((S,req,now)=>P.cancelEvent(S,req.user,req.params.id,req.body||{},now)));
+  app.post('/api/task3/admin/invoices/:id/refunds',auth,role('admin'),wrap((S,req,now)=>created(P.settleRefund(S,req.user,req.params.id,req.body||{},now))));
+  app.get('/api/task3/my-statement',auth,wrap((S,req)=>P.participantStatement(S,req.user)));
+  app.get('/api/task3/events/:id/attendance',auth,role('organizer','admin'),wrap((S,req)=>P.getAttendance(S,req.user,req.params.id)));
+  app.post('/api/task3/events/:id/attendance/open',auth,role('organizer','admin'),wrap((S,req,now)=>P.openAttendance(S,req.user,req.params.id,now)));
+  app.post('/api/task3/events/:id/attendance/save',auth,role('organizer','admin'),wrap((S,req,now)=>P.saveAttendance(S,req.user,req.params.id,req.body||{},now)));
+  app.post('/api/task3/events/:id/attendance/final',auth,role('organizer','admin'),wrap((S,req,now)=>P.finalAttendance(S,req.user,req.params.id,req.body||{},now)));
+  app.post('/api/task3/events/:id/judges/set',auth,role('organizer','admin'),wrap((S,req,now)=>P.setJudges(S,req.user,req.params.id,req.body?.judgeIds||[],now)));
+  app.get('/api/task3/judge/competitions',auth,role('judge','admin'),wrap((S,req)=>({competitions:P.judgeCompetitions(S,req.user)})));
+  app.post('/api/task3/judge/events/:id/entries/:entryId/evaluation/draft',auth,role('judge'),wrap((S,req,now)=>Q.saveCriteriaDraft(S,req.user,req.params.id,req.params.entryId,req.body||{},now)));
+  app.post('/api/task3/judge/events/:id/entries/:entryId/evaluation/submit',auth,role('judge'),wrap((S,req,now)=>Q.submitCriteria(S,req.user,req.params.id,req.params.entryId,req.body||{},now)));
+app.get('/api/task3/results',wrap(S=>({results:Q.publicResults(S)})));
+app.get('/api/task3/results/:eventId/:version',wrap((S,req)=>Q.resultVersion(S,req.params.eventId,req.params.version)));
+app.get('/api/task3/events/:id/results',auth,wrap((S,req)=>Q.memberResults(S,req.user,req.params.id)));
+app.get('/api/task3/organizer/events/:id/results',auth,role('organizer','admin'),wrap((S,req)=>Q.organizerResults(S,req.user,req.params.id)));
+app.post('/api/task3/organizer/events/:id/publish',auth,role('organizer'),wrap((S,req,now)=>Q.publishResults(S,req.user,req.params.id,now)));
+app.post('/api/task3/events/:id/appeals',auth,wrap((S,req,now)=>Q.fileAppeal(S,req.user,req.params.id,req.body||{},now)));
+app.get('/api/task3/admin/appeals',auth,role('admin'),wrap((S,req)=>({appeals:Q.listAppeals(S,req.user)})));
+app.post('/api/task3/admin/appeals/:id/rule',auth,role('admin'),wrap((S,req,now)=>Q.ruleAppeal(S,req.user,req.params.id,req.body||{},now)));
+app.get('/api/task3/my-financial',auth,wrap((S,req)=>Q.participantFinancial(S,req.user)));
+app.get('/api/task3/admin/entry-history',auth,role('admin'),wrap((S,req)=>Q.adminEntryHistory(S,req.user,req.query||{})));
+app.get('/api/task3/admin/financial-report',auth,role('admin'),wrap((S,req)=>Q.adminFinancialReport(S,req.user,req.query||{})));
+app.get('/api/task3/admin/audit',auth,role('admin'),wrap((S,req)=>({audit:Q.auditTrail(S,req.user,req.query||{})})));
+app.get('/api/task3/judge/evaluations',auth,role('judge'),wrap((S,req)=>{Q.ensurePage3(S);return{evaluations:S.evaluations.filter(e=>e.judgeId===req.user.id).map(e=>Q.evaluationView(e))}}));
 }

@@ -45,32 +45,9 @@ Three-day university technology festival at COMSATS University Islamabad, Dhamdh
 
 Participant views: `/participant`, `/participant/registrations`, `/participant/teams`, `/participant/invitations`, `/participant/notifications`, `/participant/history`. Organizer: `/organizer/registrations`, `/organizer/notifications`. Admin: `/admin/registrations`. API: `/api/task2/*`. Tests: `npm test` (Task 2 checks plus distributed-lock checks).
 
-## Test Accounts
+## Assessment Access
 
-### Admin
-
-- Username: admin@festival.test
-- Password: Admin123!
-
-### Organizer 1
-
-- Username: organizer@festival.test
-- Password: Organizer123!
-
-### Organizer 2
-
-- Username: organizer2@festival.test
-- Password: Organizer123!
-
-### Participant
-
-- Username: participant@festival.test
-- Password: Participant123!
-
-### Judge
-
-- Username: judge@festival.test
-- Password: Judge123!
+Assessment usernames and passwords are **not** stored in this repository. They are supplied privately with the submission for the Admin, Organizer 1, Organizer 2, Participant, Judge 1, Judge 2 and Judge 3 roles. Each role uses a different password. Seed passwords for a fresh database are provided only through the `SEED_*_PASSWORD` environment variables (see `.env.example` for placeholder names).
 
 ## Run locally
 
@@ -108,3 +85,132 @@ SEED_PARTICIPANT_PASSWORD=<seed-password>
 SEED_JUDGE_PASSWORD=<seed-password>
 PORT=5000
 ```
+
+## CSC336 Task 3 � Final Delivery
+
+- **Live site:** https://university-technology-festival-lime.vercel.app/
+- **API base:** https://university-technology-festival-lime.vercel.app/api (for example `GET /api/health`, `GET /api/events`, `GET /api/task3/program`, `GET /api/task3/results`)
+- **Repository:** https://github.com/rizwajadoon/university-technology-festival
+
+Task 3 completes the festival operations layer on top of Task 1 (public site, events, registration) and Task 2 (workshops, competitions, teams, entries):
+
+- **Page 1 � Programme & scheduling:** venues, sessions, schedule preview with conflict detection, public programme at `/program`.
+- **Page 2 � Judging & results:** judge accounts and assignments, evaluations/scoring, rankings and public results at `/results`.
+- **Page 3 � Finance & audit:** invoices, payment recording, finance summaries, notifications and audit trail for admin/organizer roles.
+- Role dashboards for Admin, Organizer, Participant and Judge, with JWT authentication and role-based authorization on the API.
+- Direct links and refresh work for `/events`, `/program`, `/results`, `/sign-in`, `/register`, `/participant`, `/organizer`, `/admin` and `/judge` routes on the deployed site.
+
+### Run locally
+
+```bash
+npm install
+# create backend/.env from .env.example (placeholders only in Git)
+npm run dev        # frontend (Vite) � see package.json scripts
+# in a second terminal:
+cd backend && node server.js   # Express API on port 5000
+npm test           # full test suite
+npm run build      # production frontend build
+```
+
+Environment variables (names only; never commit real values): `MONGO_URI`, `JWT_SECRET`, `PORT`, `SEED_ADMIN_PASSWORD`, `SEED_ORGANIZER1_PASSWORD`, `SEED_ORGANIZER2_PASSWORD`, `SEED_PARTICIPANT_PASSWORD`, `SEED_JUDGE_PASSWORD`, `SEED_JUDGE2_PASSWORD`, `SEED_JUDGE3_PASSWORD`. If a seed password is not set, the server generates a random one for that process and logs a warning instead of crashing.
+
+### API operations
+
+Base URL: `/api`. Protected operations require `Authorization: Bearer <JWT>` from `POST /api/auth/login`.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/admin/dashboard` | Role dashboard data |
+| `GET` | `/api/admin/events` | Events catalogue and management |
+| `PUT` | `/api/admin/festival` | Festival operation |
+| `GET` | `/api/admin/users` | Admin lists/creates organizer or judge accounts |
+| `POST` | `/api/admin/users` | Admin lists/creates organizer or judge accounts |
+| `POST` | `/api/admin/users/:id/password` | Admin resets a user password |
+| `POST` | `/api/auth/change-password` | Change your own password |
+| `POST` | `/api/auth/login` | Sign in and receive a JWT |
+| `GET` | `/api/auth/me` | Festival operation |
+| `POST` | `/api/auth/register` | Register a participant |
+| `GET` | `/api/events` | Events catalogue and management |
+| `GET` | `/api/events/:key` | Events catalogue and management |
+| `GET` | `/api/festival` | Festival operation |
+| `GET` | `/api/health` | Service and database health |
+| `GET` | `/api/organizer/dashboard` | Role dashboard data |
+| `GET` | `/api/organizer/events` | Events catalogue and management |
+| `POST` | `/api/organizer/events` | Events catalogue and management |
+| `PUT` | `/api/organizer/events/:id` | Events catalogue and management |
+| `POST` | `/api/organizer/events/:id/publish` | Events catalogue and management |
+| `POST` | `/api/organizer/events/:id/unpublish` | Events catalogue and management |
+| `GET` | `/api/participant/dashboard` | Role dashboard data |
+| `PUT` | `/api/profile` | Participant profile |
+| `GET` | `/api/task2/admin/overview` | Festival operation |
+| `GET` | `/api/task2/dashboard` | Role dashboard data |
+| `GET` | `/api/task2/entries/:id` | Competition entries/submissions |
+| `POST` | `/api/task2/entries/:id/withdraw` | Competition entries/submissions |
+| `GET` | `/api/task2/entries/mine` | Competition entries/submissions |
+| `GET` | `/api/task2/events` | Events catalogue and management |
+| `GET` | `/api/task2/events/:code` | Events catalogue and management |
+| `GET` | `/api/task2/invitations` | Festival operation |
+| `POST` | `/api/task2/invitations/:id/accept` | Festival operation |
+| `POST` | `/api/task2/invitations/:id/decline` | Festival operation |
+| `POST` | `/api/task2/invitations/:id/revoke` | Festival operation |
+| `GET` | `/api/task2/notifications` | Notifications |
+| `POST` | `/api/task2/notifications/:id/read` | Notifications |
+| `POST` | `/api/task2/notifications/read-all` | Notifications |
+| `GET` | `/api/task2/organizer/events/:id` | Events catalogue and management |
+| `GET` | `/api/task2/organizer/overview` | Festival operation |
+| `POST` | `/api/task2/teams` | Teams and invitations |
+| `GET` | `/api/task2/teams/:id` | Teams and invitations |
+| `POST` | `/api/task2/teams/:id/entries` | Teams and invitations |
+| `POST` | `/api/task2/teams/:id/invitations` | Teams and invitations |
+| `POST` | `/api/task2/teams/:id/leave` | Teams and invitations |
+| `POST` | `/api/task2/teams/:id/transfer-captain` | Teams and invitations |
+| `GET` | `/api/task2/teams/mine` | Teams and invitations |
+| `POST` | `/api/task2/workshops/:eventId/entries` | Competition entries/submissions |
+| `GET` | `/api/task3/admin/appeals` | Festival operation |
+| `POST` | `/api/task3/admin/appeals/:id/rule` | Festival operation |
+| `GET` | `/api/task3/admin/audit` | Audit trail |
+| `GET` | `/api/task3/admin/dashboard` | Role dashboard data |
+| `GET` | `/api/task3/admin/entry-history` | Competition entries/submissions |
+| `POST` | `/api/task3/admin/events/:id/cancel` | Events catalogue and management |
+| `GET` | `/api/task3/admin/financial-report` | Festival operation |
+| `POST` | `/api/task3/admin/invoices/:id/refunds` | Invoices and payment recording |
+| `GET` | `/api/task3/admin/page2` | Festival operation |
+| `GET` | `/api/task3/admin/payments` | Festival operation |
+| `POST` | `/api/task3/admin/payments/:id/reject` | Festival operation |
+| `POST` | `/api/task3/admin/payments/:id/verify` | Festival operation |
+| `GET` | `/api/task3/events/:id/allocation` | Events catalogue and management |
+| `POST` | `/api/task3/events/:id/appeals` | Events catalogue and management |
+| `GET` | `/api/task3/events/:id/attendance` | Attendance |
+| `POST` | `/api/task3/events/:id/attendance/final` | Attendance |
+| `POST` | `/api/task3/events/:id/attendance/open` | Attendance |
+| `POST` | `/api/task3/events/:id/attendance/save` | Attendance |
+| `POST` | `/api/task3/events/:id/judges` | Judge assignment/evaluation workflow |
+| `DELETE` | `/api/task3/events/:id/judges/:judgeId` | Judge assignment/evaluation workflow |
+| `POST` | `/api/task3/events/:id/judges/set` | Judge assignment/evaluation workflow |
+| `GET` | `/api/task3/events/:id/results` | Public/role results and rankings |
+| `DELETE` | `/api/task3/events/:id/schedule` | Session scheduling and conflict preview |
+| `POST` | `/api/task3/events/:id/schedule` | Session scheduling and conflict preview |
+| `PUT` | `/api/task3/events/:id/schedule` | Session scheduling and conflict preview |
+| `POST` | `/api/task3/events/:id/schedule/preview` | Session scheduling and conflict preview |
+| `GET` | `/api/task3/invoices` | Invoices and payment recording |
+| `GET` | `/api/task3/invoices/:id` | Invoices and payment recording |
+| `POST` | `/api/task3/invoices/:id/pay` | Invoices and payment recording |
+| `GET` | `/api/task3/judge/competitions` | Judge assignment/evaluation workflow |
+| `GET` | `/api/task3/judge/evaluations` | Judge assignment/evaluation workflow |
+| `POST` | `/api/task3/judge/events/:id/entries/:entryId/evaluation/draft` | Judge assignment/evaluation workflow |
+| `POST` | `/api/task3/judge/events/:id/entries/:entryId/evaluation/submit` | Judge assignment/evaluation workflow |
+| `GET` | `/api/task3/judges` | Judge assignment/evaluation workflow |
+| `GET` | `/api/task3/my-financial` | Festival operation |
+| `GET` | `/api/task3/my-schedule` | Session scheduling and conflict preview |
+| `GET` | `/api/task3/my-statement` | Festival operation |
+| `GET` | `/api/task3/organizer/dashboard` | Role dashboard data |
+| `POST` | `/api/task3/organizer/events/:id/publish` | Events catalogue and management |
+| `GET` | `/api/task3/organizer/events/:id/results` | Public/role results and rankings |
+| `GET` | `/api/task3/program` | Public programme (venues, sessions, events) |
+| `GET` | `/api/task3/results` | Public/role results and rankings |
+| `GET` | `/api/task3/results/:eventId/:version` | Public/role results and rankings |
+| `GET` | `/api/task3/venues` | Venue management |
+| `POST` | `/api/task3/venues` | Venue management |
+| `DELETE` | `/api/task3/venues/:id` | Venue management |
+| `PATCH` | `/api/task3/venues/:id` | Venue management |
+| `PUT` | `/api/task3/venues/:id` | Venue management |

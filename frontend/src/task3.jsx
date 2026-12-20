@@ -1,3 +1,6 @@
+import {AdminPaymentsPage,OrganizerAttendancePage,JudgePage,ParticipantStatement} from './task3Page2.jsx';
+import {eventImg} from './eventImages.js';
+import {PublicResultsPage,ParticipantResultsPage,OrganizerResultsPage,AdminPage3Page} from './task3Page3.jsx';
 import React,{useEffect,useState} from 'react';
 // Task 3 UI: public programme, participant schedule/invoices, organiser
 // scheduling with conflict preview, admin venues. Dark theme classes (t2-*)
@@ -16,7 +19,7 @@ function SessionLine({session}){
 }
 function EventCard({event,go}){
   return <article className="card t3-card">
-    {event.imageUrl&&<img className="event-image" src={event.imageUrl} alt=""/>}
+    <img className="t3-card-img" src={eventImg(event)} alt={event.title}/>
     <div className="t2-row"><strong>{event.code}</strong><span className="t2-badge">{event.format}</span>
       <span className="t2-badge ok">{event.remainingPlaces} places remaining</span></div>
     <h3>{event.title}</h3><p className="t2-muted">{event.description}</p>
@@ -31,7 +34,7 @@ function ProgramPage({go}){
   const [data,setData]=useState(null),[day,setDay]=useState(''),[venue,setVenue]=useState(''),[error,setError]=useState('');
   const load=()=>{const q=new URLSearchParams();if(day)q.set('day',day);if(venue)q.set('venue',venue);
     api(`/api/task3/program?${q}`).then(setData).catch(e=>setError(e.message));};
-  useEffect(load,[day,venue]);
+  useEffect(()=>{load();},[day,venue]);
   if(error)return <div className="t2-alert">{error}</div>;
   if(!data)return <p>Loading programme...</p>;
   return <section className="t2-wrap"><div className="t2-head"><div><h1>Festival Programme</h1>
@@ -52,7 +55,7 @@ function ProgramPage({go}){
 }
 function InvoiceCard({invoice,reload}){
   const [error,setError]=useState(''),[busy,setBusy]=useState(false);
-  const pay=async()=>{setBusy(true);setError('');try{await api(`/api/task3/invoices/${invoice.id}/pay`,{method:'POST',body:JSON.stringify({amount:invoice.outstanding})});reload();}
+  const pay=async()=>{setBusy(true);setError('');try{await api(`/api/task3/invoices/${invoice.id}/pay`,{method:'POST',body:JSON.stringify({amount:invoice.outstanding,reference})});reload();}
     catch(e){setError(e.message);}finally{setBusy(false);}};
   return <article className="card t3-card"><div className="t2-row"><strong>{invoice.number}</strong>
     <span className="t2-badge">{invoice.eventCode}</span><span className={invoice.status==='settled'?'t2-badge ok':'t2-badge'}>{invoice.status}</span></div>
@@ -64,7 +67,7 @@ function InvoiceCard({invoice,reload}){
     <p><SessionLine session={invoice.session}/></p>
     {invoice.payment&&<p className="t2-muted">Simulated payment {rs(invoice.payment.amount)} at {new Date(invoice.payment.paidAt).toLocaleString()}. No real payment was taken.</p>}
     {error&&<div className="t2-alert">{error}</div>}
-    {invoice.canPay&&<button className="t2-btn" disabled={busy} onClick={pay}>Pay {rs(invoice.outstanding)} (simulated)</button>}
+    {invoice.pendingSubmission&&<p>Pending verification: {invoice.pendingSubmission.reference}</p>}{invoice.canPay&&<><input placeholder="Unique payment reference" value={reference} onChange={e=>setReference(e.target.value)}/><button className="t2-btn" disabled={busy||!reference.trim()} onClick={pay}>Submit {rs(invoice.outstanding)} for verification</button></>}
   </article>;
 }
 function ScheduleList({title,items,empty}){
@@ -78,14 +81,14 @@ function MySchedulePage(){
   const [data,setData]=useState(null),[invoices,setInvoices]=useState([]),[error,setError]=useState('');
   const load=()=>{api('/api/task3/my-schedule').then(setData).catch(e=>setError(e.message));
     api('/api/task3/invoices').then(d=>setInvoices(d.invoices)).catch(e=>setError(e.message));};
-  useEffect(load,[]);
+  useEffect(()=>{load();},[]);
   if(error)return <div className="t2-alert">{error}</div>;
   if(!data)return <p>Loading your schedule...</p>;
   return <section className="t2-wrap"><h1>My Schedule &amp; Invoices</h1>
     <ScheduleList title="Confirmed sessions (time order)" items={data.confirmed} empty="No scheduled confirmed sessions yet."/>
     <ScheduleList title="Confirmed but unscheduled" items={data.unscheduled} empty="No unscheduled confirmed entries."/>
     <ScheduleList title="Waiting list" items={data.waiting} empty="You are not on any waiting list."/>
-    <h2>Invoices</h2><p className="t2-muted">One invoice per confirmed entry. Simulated payments only - no real money moves.</p>
+    <ParticipantStatement/><h2>Invoices</h2><p className="t2-muted">One invoice per confirmed entry. Simulated payments only - no real money moves.</p>
     {invoices.length?<div className="t2-grid">{invoices.map(i=><InvoiceCard key={i.id} invoice={i} reload={load}/>)}</div>
       :<p className="t2-muted">No invoices yet.</p>}
   </section>;
@@ -100,7 +103,7 @@ function OrganizerPage(){
   const [data,setData]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [form,setForm]=useState({});const [conflicts,setConflicts]=useState([]);
   const load=()=>api('/api/task3/organizer/dashboard').then(setData).catch(e=>setError(e.message));
-  useEffect(load,[]);
+  useEffect(()=>{load();},[]);
   if(error&&!data)return <div className="t2-alert">{error}</div>;
   if(!data)return <p>Loading organiser dashboard...</p>;
   const set=(id,k,v)=>setForm(f=>({...f,[id]:{...(f[id]||{}),[k]:v}}));
@@ -146,7 +149,7 @@ function AdminVenuesPage(){
   const [data,setData]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState('');
   const [form,setForm]=useState({code:'',name:'',seats:''});const [edits,setEdits]=useState({});
   const load=()=>api('/api/task3/admin/dashboard').then(setData).catch(e=>setError(e.message));
-  useEffect(load,[]);
+  useEffect(()=>{load();},[]);
   if(error&&!data)return <div className="t2-alert">{error}</div>;
   if(!data)return <p>Loading admin dashboard...</p>;
   const create=async e=>{e.preventDefault();try{await api('/api/task3/venues',{method:'POST',body:JSON.stringify({...form,seats:Number(form.seats)})});
@@ -178,9 +181,15 @@ function AdminVenuesPage(){
   </section>;
 }
 export function Task3Page({user,path,go}){
-  if(path==='/program')return <ProgramPage go={go}/>;
+  if(path==='/program')return <ProgramPage go={go}/>;if(path==='/results')return <PublicResultsPage/>;
   if(!user)return <section className="t2-wrap"><h1>Sign in required</h1><p>Please sign in to view this page.</p>
     <button className="t2-btn" onClick={()=>go('/login')}>Sign in</button></section>;
+  if(path==='/admin/payments')return user.role==='admin'?<AdminPaymentsPage/>:<p>Admins only.</p>;
+  if(path==='/organizer/attendance')return (user.role==='organizer'||user.role==='admin')?<OrganizerAttendancePage/>:<p>Organizers only.</p>;
+  if(path==='/judge/competitions')return (user.role==='judge'||user.role==='admin')?<JudgePage/>:<p>Judges only.</p>;if(path==='/my-results')return <ParticipantResultsPage/>;if(path==='/organizer/results')return (user.role==='organizer'||user.role==='admin')?<OrganizerResultsPage/>:<p>Organizers only.</p>;if(path==='/admin/appeals')return user.role==='admin'?<AdminPage3Page/>:<p>Admins only.</p>;
+  if(path==='/admin/payments')return user.role==='admin'?<AdminPaymentsPage/>:<p>Admins only.</p>;
+  if(path==='/organizer/attendance')return (user.role==='organizer'||user.role==='admin')?<OrganizerAttendancePage/>:<p>Organizers only.</p>;
+  if(path==='/judge/competitions')return (user.role==='judge'||user.role==='admin')?<JudgePage/>:<p>Judges only.</p>;if(path==='/my-results')return <ParticipantResultsPage/>;if(path==='/organizer/results')return (user.role==='organizer'||user.role==='admin')?<OrganizerResultsPage/>:<p>Organizers only.</p>;if(path==='/admin/appeals')return user.role==='admin'?<AdminPage3Page/>:<p>Admins only.</p>;
   if(path==='/admin/venues')return user.role==='admin'?<AdminVenuesPage/>:<p>Admins only.</p>;
   if(path==='/organizer/schedule')return user.role==='organizer'||user.role==='admin'?<OrganizerPage/>:<p>Organisers only.</p>;
   return <MySchedulePage/>;

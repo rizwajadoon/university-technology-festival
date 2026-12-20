@@ -22,7 +22,7 @@ const eventSchema=new mongoose.Schema({_id:String,
  registrationOpensAt:{type:Date,required:true},
  registrationClosesAt:{type:Date,required:true},
  startsAt:Date,endsAt:Date,
- state:{type:String,enum:['draft','published'],default:'draft'},
+ state:{type:String,enum:['draft','published','cancelled'],default:'draft'},
  organizerId:{type:String,required:true,index:true},
 },{timestamps:true});
 eventSchema.index({code:1},{unique:true});

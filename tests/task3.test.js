@@ -5,7 +5,7 @@ import {submitWorkshop,withdrawEntry,settleAllOpenEvents} from '../backend/servi
 
 const festival={firstDate:'2027-02-12'};
 const OPEN='2027-01-01T00:00:00.000Z', CLOSE='2027-01-11T00:00:00.000Z'; // midpoint Jan 6
-const EARLY=new Date('2027-01-05T00:00:00.000Z'), LATE=new Date('2027-01-07T00:00:00.000Z');
+const EARLY=new Date('2027-01-05T00:00:00.000Z'), MID=new Date('2027-01-06T00:00:00.000Z'), LATE=new Date('2027-01-07T00:00:00.000Z');
 let seq=0;
 function user(id,role='participant',division='A'){return {id,name:id,role,division,email:`${id}@test.local`};}
 function event(id,code,over={}){return {id,code,title:code,description:code,format:'workshop',fee:1000,capacity:2,
@@ -45,6 +45,7 @@ test('discount rounds to nearest rupee with integer arithmetic',()=>{const ev={r
   assert.equal(T.discountedFee(106,OPEN,ev).amountDue,85);assert.equal(T.discountedFee(103,OPEN,ev).amountDue,82);assert.equal(T.discountedFee(999,OPEN,ev).amountDue,799);});
 test('one invoice per confirmed entry, available before scheduling',()=>{const s=state({events:[event('e1','A01')],entries:[entry('n1','e1',['p1'])]});
   T.syncInvoices(s,EARLY);T.syncInvoices(s,EARLY);assert.equal(s.invoices.length,1);assert.equal(s.invoices[0].amountDue,800);});
+test('exactly one invoice after promotion duplicate sync and ensure requests',()=>{const s=state({events:[event('e1','E1')],entries:[entry('n0','e1',['p10']),entry('n1','e1',['p11'],{status:'Waiting',submittedAt:OPEN,originalConfirmedAt:OPEN,confirmedAt:null})]});withdrawEntry(s,s.users.find(u=>u.id==='p10'),'n0','test',EARLY);T.syncInvoices(s,EARLY);T.syncInvoices(s,LATE);const e=s.entries.find(x=>x.id==='n1');T.ensureInvoice(s,e,LATE);T.ensureInvoice(s,e,LATE);assert.equal(s.invoices.filter(i=>i.entryId==='n1').length,1);assert.equal(s.invoices.find(i=>i.entryId==='n1').amountDue,800);});
 test('zero fee invoice settles immediately',()=>{const s=state({events:[event('e1','A01',{fee:0})],entries:[entry('n1','e1',['p1'])]});
   const inv=T.ensureInvoice(s,s.entries[0],EARLY);assert.equal(inv.status,'settled');assert.equal(inv.outstanding,0);});
 test('workshop payer is entrant, competition payer is captain',()=>{const s=state({events:[event('e1','A01'),event('e2','C01',{format:'competition'})],
@@ -52,13 +53,13 @@ test('workshop payer is entrant, competition payer is captain',()=>{const s=stat
   assert.equal(s.invoices.find(i=>i.eventId==='e1').payerId,'p2');assert.equal(s.invoices.find(i=>i.eventId==='e2').payerId,'p3');});
 test('simulated payment settles entire outstanding and is idempotent',()=>{const s=state({events:[event('e1','A01')],entries:[entry('n1','e1',['p1'])]});
   const inv=T.ensureInvoice(s,s.entries[0],EARLY);const p1=s.users.find(u=>u.id==='p1');
-  const paid=T.payInvoice(s,p1,inv.id,{},EARLY);assert.equal(paid.status,'settled');assert.equal(paid.payment.method,'simulated');
-  assert.equal(T.payInvoice(s,p1,inv.id,{},EARLY).outstanding,0);});
+  const paid=T.payInvoice(s,p1,inv.id,{amount:inv.outstanding,reference:'REF-PAGE1'},EARLY);assert.equal(paid.pendingSubmission.status,'pending');assert.equal(paid.outstanding,800);
+  assert.equal(T.payInvoice(s,p1,inv.id,{amount:inv.outstanding,reference:'REF-PAGE1'},EARLY).pendingSubmission.reference,'REF-PAGE1');});
 test('partial simulated payment is rejected',()=>{const s=state({events:[event('e1','A01')],entries:[entry('n1','e1',['p1'])]});
-  const inv=T.ensureInvoice(s,s.entries[0],EARLY);throwsStatus(()=>T.payInvoice(s,s.users.find(u=>u.id==='p1'),inv.id,{amount:1},EARLY),400);});
+  const inv=T.ensureInvoice(s,s.entries[0],EARLY);throwsStatus(()=>T.payInvoice(s,s.users.find(u=>u.id==='p1'),inv.id,{amount:1,reference:'REF-PART'},EARLY),400);});
 test('non-payer roster member cannot pay but can view statement',()=>{const s=state({events:[event('e1','A01',{format:'competition'})],entries:[entry('n1','e1',['p1','p2'],{captainId:'p1'})]});
   const inv=T.ensureInvoice(s,s.entries[0],EARLY);const p2=s.users.find(u=>u.id==='p2');
-  assert.equal(T.getInvoice(s,p2,inv.id,EARLY).id,inv.id);throwsStatus(()=>T.payInvoice(s,p2,inv.id,{},EARLY),403);});
+  assert.equal(T.getInvoice(s,p2,inv.id,EARLY).id,inv.id);throwsStatus(()=>T.payInvoice(s,p2,inv.id,{amount:800,reference:'REF-X'},EARLY),403);});
 test('outsider cannot view invoice statement',()=>{const s=state({events:[event('e1','A01')],entries:[entry('n1','e1',['p1'])]});
   const inv=T.ensureInvoice(s,s.entries[0],EARLY);throwsStatus(()=>T.getInvoice(s,s.users.find(u=>u.id==='p9'),inv.id,EARLY),403);});
 test('roster keeps statement access after withdrawal',()=>{const s=state({events:[event('e1','A01',{format:'competition'})],entries:[entry('n1','e1',['p1','p2'],{captainId:'p1'})]});
@@ -141,10 +142,10 @@ test('withdrawal promotes C before A before B regardless submission order',()=>{
   entry('nC','e1',['p1'],{status:'Waiting',division:'C',submittedAt:'2027-01-04T00:00:00Z',confirmedAt:null})]});
   withdrawEntry(s,s.users.find(u=>u.id==='p10'),'n0','test',EARLY);
   assert.equal(s.entries.find(e=>e.id==='nC').status,'Confirmed');assert.equal(s.entries.find(e=>e.id==='nA').status,'Waiting');});
-test('waiting original confirmation determines discount after late promotion',()=>{const s=state({events:[event('e1','A01',{capacity:1})],entries:[
-  entry('n0','e1',['p10']),entry('n1','e1',['p1'],{status:'Waiting',submittedAt:OPEN,originalConfirmedAt:OPEN,confirmedAt:null})]});
-  withdrawEntry(s,s.users.find(u=>u.id==='p10'),'n0','test',LATE);
-  const inv=s.invoices.find(i=>i.entryId==='n1');assert.equal(inv.amountDue,800);assert.equal(inv.discountPercent,20);});
+test('waiting promoted before midpoint gets 20 percent from actual confirmation',()=>{const s=state({events:[event('e1','E1')],entries:[entry('n0','e1',['p10']),entry('n1','e1',['p11'],{status:'Waiting',submittedAt:OPEN,originalConfirmedAt:OPEN,confirmedAt:null})]});withdrawEntry(s,s.users.find(u=>u.id==='p10'),'n0','test',EARLY);const inv=s.invoices.find(i=>i.entryId==='n1');assert.equal(new Date(s.entries.find(e=>e.id==='n1').originalConfirmedAt).toISOString(),EARLY.toISOString());assert.equal(inv.discountPercent,20);assert.equal(inv.amountDue,800);});
+test('waiting promoted exactly at midpoint gets no discount',()=>{const s=state({events:[event('e1','E1')],entries:[entry('n0','e1',['p10']),entry('n1','e1',['p11'],{status:'Waiting',submittedAt:OPEN,originalConfirmedAt:OPEN,confirmedAt:null})]});withdrawEntry(s,s.users.find(u=>u.id==='p10'),'n0','test',MID);const inv=s.invoices.find(i=>i.entryId==='n1');assert.equal(new Date(s.entries.find(e=>e.id==='n1').originalConfirmedAt).toISOString(),MID.toISOString());assert.equal(inv.discountPercent,0);assert.equal(inv.amountDue,1000);});
+test('waiting promoted after midpoint gets no discount despite early submission',()=>{const s=state({events:[event('e1','E1')],entries:[entry('n0','e1',['p10']),entry('n1','e1',['p11'],{status:'Waiting',submittedAt:OPEN,originalConfirmedAt:OPEN,confirmedAt:null})]});withdrawEntry(s,s.users.find(u=>u.id==='p10'),'n0','test',LATE);const inv=s.invoices.find(i=>i.entryId==='n1');assert.equal(new Date(s.entries.find(e=>e.id==='n1').originalConfirmedAt).toISOString(),LATE.toISOString());assert.equal(inv.discountPercent,0);assert.equal(inv.amountDue,1000);});
+test('existing confirmed entry preserves original confirmation and discount',()=>{const s=state({events:[event('e1','E1')],entries:[entry('n1','e1',['p11'],{status:'Confirmed',submittedAt:OPEN,originalConfirmedAt:EARLY,confirmedAt:EARLY})]});T.syncInvoices(s,LATE);assert.equal(new Date(s.entries[0].originalConfirmedAt).toISOString(),EARLY.toISOString());assert.equal(s.invoices[0].discountPercent,20);assert.equal(s.invoices[0].amountDue,800);});
 test('promotion skips schedule-conflicted entry, retains it, promotes eligible',()=>{const s=state({events:[event('e1','A01',{capacity:1}),event('e2','A02')],entries:[
   entry('n0','e1',['p10']),entry('nX','e2',['p1']),
   entry('nC','e1',['p1'],{status:'Waiting',division:'C',confirmedAt:null}),

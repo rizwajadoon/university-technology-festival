@@ -20,10 +20,11 @@ export function ensureTask3(S){
   if(!Array.isArray(S.invoices))S.invoices=[];
   if(!Array.isArray(S.judgeAssignments))S.judgeAssignments=[];
   if(!Array.isArray(S.notifications))S.notifications=[];
+    for(const k of ['paymentSubmissions','attendanceRecords','evaluations','refundInstallments','operations','financialHistory','cancellations','resultVersions','appeals','auditLog'])if(!Array.isArray(S[k]))S[k]=[];
   for(const e of S.entries||[]){
     // Original registration confirmation determines the fee, even when the
     // entry first waits and is promoted later.
-    if(!e.originalConfirmedAt)e.originalConfirmedAt=e.submittedAt||e.confirmedAt||null;
+    if(e.status==='Waiting'&&!e.confirmedAt)e.originalConfirmedAt=null;else if(!e.originalConfirmedAt)e.originalConfirmedAt=e.confirmedAt||null;
   }
   return S;
 }
@@ -89,7 +90,7 @@ export function ensureInvoice(S,entry,now=new Date()){
   if(invoice)return invoice;
   const event=(S.events||[]).find(e=>e.id===entry.eventId);
   if(!event)return null;
-  const originalConfirmedAt=entry.originalConfirmedAt||entry.submittedAt||entry.confirmedAt||iso(now);
+  const originalConfirmedAt=entry.originalConfirmedAt||entry.confirmedAt||iso(now);if(!entry.originalConfirmedAt)entry.originalConfirmedAt=originalConfirmedAt;
   const calc=discountedFee(event.fee,originalConfirmedAt,event);
   const payerId=eventType(event)==='competition'?(entry.captainId||rosterOf(entry)[0]):(entry.participantId||rosterOf(entry)[0]);
   invoice={id:uid('inv'),number:`INV-${String(entry.id).slice(-8).toUpperCase()}`,
@@ -118,7 +119,7 @@ export function invoiceView(S,invoice,actor=null){
   return {...invoice,event:event?{id:event.id,code:event.code,title:event.title,type:eventType(event),format:eventType(event),status:eventState(event),state:eventState(event)}:null,
     session:session?sessionView(S,session):null,entryStatus:entry?.status||null,
     payerName:userById(S,invoice.payerId)?.name||invoice.payerId,
-    canPay:!!actor&&actor.id===invoice.payerId&&invoice.outstanding>0,
+    canPay:!!actor&&actor.id===invoice.payerId&&invoice.outstanding>0&&!(S.paymentSubmissions||[]).some(x=>x.entryId===invoice.entryId&&x.status==='pending'),verifiedPaid:invoice.verifiedPaid||(invoice.status==='settled'?invoice.paidAmount||0:0),refundEntitlement:invoice.refundEntitlement||0,refundedAmount:invoice.refundedAmount||0,unpaidRefund:Math.max(0,(invoice.refundEntitlement||0)-(invoice.refundedAmount||0)),voidedAmount:invoice.voidedAmount||0,paymentStatus:invoice.paymentStatus||null,pendingSubmission:(S.paymentSubmissions||[]).find(x=>x.entryId===invoice.entryId&&x.status==='pending')||null,submissions:(S.paymentSubmissions||[]).filter(x=>x.invoiceId===invoice.id),
     simulated:true};
 }
 function canViewInvoice(S,actor,invoice){
@@ -143,21 +144,34 @@ export function getInvoice(S,actor,invoiceId,now=new Date()){
 }
 export function payInvoice(S,actor,invoiceId,input={},now=new Date()){
   ensureTask3(S);syncInvoices(S,now);
-  const invoice=S.invoices.find(i=>i.id===invoiceId);
-  if(!invoice)fail(404,'Invoice not found');
-  if(actor.id!==invoice.payerId)fail(403,'Only the recorded workshop entrant or team captain can make the simulated payment');
-  if(invoice.outstanding<=0)return invoiceView(S,invoice,actor); // zero/already settled: idempotent
-  if(input.amount!==undefined&&Number(input.amount)!==invoice.outstanding)
-    fail(400,`Simulated payment must settle the entire outstanding amount of Rs ${invoice.outstanding}`);
-  const amount=invoice.outstanding;
-  invoice.outstanding=0;invoice.status='settled';invoice.settledAt=iso(now);
-  invoice.payment={method:'simulated',amount,paidBy:actor.id,paidAt:iso(now)};
-  for(const userId of invoice.rosterIds||[])notify(S,userId,'invoice_settled','Invoice settled',
-    `Simulated payment settled invoice ${invoice.number} for ${invoice.eventCode}. No real payment was taken.`,now,{eventId:invoice.eventId,invoiceId:invoice.id});
-  return invoiceView(S,invoice,actor);
+  const inv=S.invoices.find(i=>i.id===invoiceId);if(!inv)fail(404,'Invoice not found');
+  if(actor.id!==inv.payerId)fail(403,'Only the recorded payer can submit payment for this invoice');
+  const entry=S.entries.find(e=>e.id===inv.entryId);
+  if(entry?.status==='Withdrawn')fail(409,'Withdrawn entry cannot submit payment');
+  const ev=S.events.find(e=>e.id===inv.eventId);if(ev?.state==='cancelled')fail(409,'Cancelled event cannot accept payments');
+  if(inv.outstanding<=0)fail(409,'Invoice is already settled');
+  const amount=Number(input.amount);
+  if(!Number.isInteger(amount)||amount!==inv.outstanding)fail(400,'Payment must cover the entire outstanding amount');
+  const reference=String(input.reference||input.paymentReference||'').trim();
+  if(!reference)fail(400,'Payment reference is required');
+  const referenceNormalized=reference.toUpperCase();
+  const pending=S.paymentSubmissions.find(x=>x.entryId===inv.entryId&&x.status==='pending');
+  if(pending&&pending.referenceNormalized===referenceNormalized)return invoiceView(S,inv,actor);
+  if(pending)fail(409,'Only one pending payment submission is allowed per entry');
+  if(S.paymentSubmissions.some(x=>x.referenceNormalized===referenceNormalized))fail(409,'Payment reference must be unique across the festival');
+  const sub={id:uid('pay'),entryId:inv.entryId,invoiceId:inv.id,eventId:inv.eventId,payerId:actor.id,amount,reference,referenceNormalized,status:'pending',submittedAt:iso(now)};
+  S.paymentSubmissions.push(sub);inv.paymentStatus='pending_verification';
+  S.financialHistory.push({id:uid('fin'),type:'payment_submitted',createdAt:iso(now),submissionId:sub.id,invoiceId:inv.id,entryId:inv.entryId,amount,reference});
+  for(const admin of S.users.filter(u=>u.role==='admin'))notify(S,admin.id,'payment_pending','Payment awaiting verification','Payment '+reference+' awaits verification.',now,{eventId:inv.eventId,invoiceId:inv.id,dedupeKey:'pay-pending-'+sub.id});
+  return invoiceView(S,inv,actor);
 }
-
-// ---- Venues ---------------------------------------------------------------
+export function venueView(S,venue){
+  const sessions=S.sessions.filter(s=>s.venueId===venue.id);
+  return {...venue,allocatedSessions:sessions.length,
+    allocatedEvents:sessions.map(s=>{const e=S.events.find(x=>x.id===s.eventId);
+      return {eventId:s.eventId,eventCode:e?.code||null,day:s.day,startTime:s.startTime,endTime:s.endTime,requiredSeats:e?requiredSeats(e):null};})};
+}
+export function listVenues(S){ensureTask3(S);return [...S.venues].sort((a,b)=>a.code.localeCompare(b.code)).map(v=>venueView(S,v));}
 function venueInput(S,input,existing=null){
   const code=String(input.code??existing?.code??'').trim().toUpperCase();
   const name=String(input.name??existing?.name??'').trim();
@@ -170,13 +184,6 @@ function venueInput(S,input,existing=null){
   if(duplicate)fail(409,`Venue code ${code} is already in use`);
   return {code,name,seats};
 }
-export function venueView(S,venue){
-  const sessions=S.sessions.filter(s=>s.venueId===venue.id);
-  return {...venue,allocatedSessions:sessions.length,
-    allocatedEvents:sessions.map(s=>{const e=S.events.find(x=>x.id===s.eventId);
-      return {eventId:s.eventId,eventCode:e?.code||null,day:s.day,startTime:s.startTime,endTime:s.endTime,requiredSeats:e?requiredSeats(e):null};})};
-}
-export function listVenues(S){ensureTask3(S);return [...S.venues].sort((a,b)=>a.code.localeCompare(b.code)).map(v=>venueView(S,v));}
 export function createVenue(S,actor,input,now=new Date()){
   ensureTask3(S);
   if(actor.role!=='admin')fail(403,'Only an admin can create venues');
@@ -330,8 +337,8 @@ export function settleWaiting(S,now=new Date()){
       const queue=(S.entries||[]).filter(e=>e.eventId===event.id&&isWaiting(e)).sort(waitingOrder);
       const candidate=queue.find(e=>rosterOf(e).every(id=>confirmedCountFor(S,id)<4)&&!entryScheduleConflict(S,e));
       if(!candidate)break;
-      candidate.status='Confirmed';candidate.confirmedAt=iso(now);
-      if(!candidate.originalConfirmedAt)candidate.originalConfirmedAt=candidate.submittedAt||iso(now);
+      const firstConfirmation=!candidate.confirmedAt;candidate.status='Confirmed';candidate.confirmedAt=iso(now);
+      if(firstConfirmation||!candidate.originalConfirmedAt)candidate.originalConfirmedAt=candidate.confirmedAt;
       ensureInvoice(S,candidate,now);promoted.push(candidate);
       for(const userId of rosterOf(candidate))notify(S,userId,'promoted','Entry confirmed',
         `Your entry for ${event.code} - ${event.title} has been confirmed from the waiting list.`,now,{eventId:event.id,entryId:candidate.id});
@@ -460,7 +467,7 @@ function entryScheduleView(S,entry,festival,actor){
   return {entryId:entry.id,eventId:entry.eventId,eventCode:event?.code||null,eventTitle:event?.title||null,
     type:event?eventType(event):null,format:event?eventType(event):null,status:entry.status,division:entry.division||null,
     submittedAt:entry.submittedAt,confirmedAt:entry.confirmedAt||null,
-    originalConfirmedAt:entry.originalConfirmedAt||entry.submittedAt||null,
+    originalConfirmedAt:entry.originalConfirmedAt||entry.confirmedAt||null,
     rosterIds:rosterOf(entry),captainId:entry.captainId||null,participantId:entry.participantId||null,
     scheduled:!!session,session:session?sessionView(S,session,festival):null,
     invoice:invoice?invoiceView(S,invoice,actor):null};
