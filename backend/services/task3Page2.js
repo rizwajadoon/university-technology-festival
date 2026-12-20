@@ -151,7 +151,7 @@ export function attendanceView(S,record){
 }
 function requireEventOrganizer(S,actor,eventId){
   const ev=eventOf(S,eventId);if(!ev)fail(404,'Event not found');
-  if(!isAdmin(actor)&&ev.ownerId!==actor?.id)fail(403,'Only the event organizer can do this');
+  if(!isAdmin(actor)&&ev.organizerId!==actor?.id&&ev.ownerId!==actor?.id)fail(403,'Only the event organizer can do this');
   return ev;
 }
 export function getAttendance(S,actor,eventId){
